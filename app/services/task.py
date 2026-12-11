@@ -33,7 +33,7 @@ async def complete_task_service(task_id: int, user_id: int, db: AsyncSession):
         raise TaskNotFoundError()
     if task.doer_id != user_id:
         raise ForbiddenError()
-    await db.delete(task)
+    task.completed = True
     await db.commit()
 
 
