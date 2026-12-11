@@ -3,10 +3,9 @@ from sqlalchemy import select
 from app.database.models import User
 from app.core.security import password_hash
 from app.core.config import setting
+from app.schemas import UserRequest
 from datetime import datetime, timedelta, timezone
 import jwt
-
-from app.schemas import UserRequest
 
 
 async def authenticate_user(name: str, password: str, db: AsyncSession):

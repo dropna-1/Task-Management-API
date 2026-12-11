@@ -3,14 +3,14 @@ from app.core.exceptions import *
 from app.database.models import User, Project
 from sqlalchemy import select
 
-async def get_all_users_service(db: AsyncSession):
-    result = await db.execute(select(User))
+async def get_all_users_service(db: AsyncSession, skip: int, limit: int):
+    result = await db.execute(select(User).offset(skip).limit(limit))
     users = result.scalars().all()
     return users
 
 
-async def get_all_projects_service(db: AsyncSession):
-    result = await db.execute(select(Project))
+async def get_all_projects_service(db: AsyncSession, skip: int, limit: int):
+    result = await db.execute(select(Project).offset(skip).limit(limit))
     projects = result.scalars().all()
     return projects
 

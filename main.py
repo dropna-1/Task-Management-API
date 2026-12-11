@@ -91,3 +91,8 @@ async def not_project_member(request: Request, exc: NotProjectMemberError):
 @app.exception_handler(CannotDeleteUserError)
 async def cannot_delete_user(request: Request, exc: CannotDeleteUserError):
     return JSONResponse(status_code=403, content={"detail": "user has project or projects"})
+
+@app.exception_handler(TaskCompletedError)
+async def task_completed(request: Request, exc: TaskCompletedError):
+    return JSONResponse(status_code=403,
+                        content={"detail": "The task has already been completed"})

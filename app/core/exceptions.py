@@ -34,6 +34,9 @@ class DemotedError(Exception):
 class SameOwnerError(Exception):
     pass
 
+class TaskCompletedError(Exception):
+    pass
+
 class NotProjectMemberError(Exception):
     pass
 

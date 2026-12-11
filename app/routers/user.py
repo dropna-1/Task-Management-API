@@ -28,3 +28,8 @@ async def accept_task(task_id: Annotated[int, Path(gt=0)],
 async def reject_task(task_id: Annotated[int, Path(gt=0)],
                       user: user_dependency, db: db_dependency):
     return await reject_task_service(task_id, user.get("id"), db)
+
+
+@router.patch("/leave/{project_id}", status_code=status.HTTP_200_OK)
+async def leave(user: user_dependency, db: db_dependency, project_id: int):
+    pass

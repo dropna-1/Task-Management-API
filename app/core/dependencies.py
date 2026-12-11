@@ -18,7 +18,7 @@ async def get_current_access(token: Annotated[str, Depends(oauth2_schema)]):
     user_role = payload.get("role")
     if user_id is None or user_role is None:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED)
-    return {"id": user_id, "role": user_role}
+    return {"id": int(user_id), "role": user_role}
 
 user_dependency = Annotated[dict, Depends(get_current_access)]
 db_dependency = Annotated[AsyncSession, Depends(get_db)]

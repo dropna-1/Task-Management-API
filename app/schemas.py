@@ -1,5 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import Annotated
+from enum import Enum
 
 
 class LoginResponse(BaseModel):
@@ -24,3 +25,10 @@ class AddProjectRequest(BaseModel):
 class AddTaskRequest(BaseModel):
     title: Annotated[str, Field(min_length=4, max_length=120)]
     project_id: int
+
+
+class TaskFilter(str, Enum):
+    complete = "complete"
+    remain = "remain"
+    free = "free"
+    all = "all"

@@ -1,5 +1,5 @@
 from fastapi import APIRouter, status
-from app.schemas import AddTaskRequest
+from app.schemas import AddTaskRequest, TaskFilter
 from app.core.dependencies import user_dependency, db_dependency
 from app.services.task import *
 
@@ -21,5 +21,7 @@ async def delete_task(task_id: int, user: user_dependency, db: db_dependency):
 
 
 @router.get("/{project_id}/tasks", status_code=status.HTTP_200_OK)
-async def get_tasks(db: db_dependency, user: user_dependency, project_id: int):
-    return await get_tasks_service(db, user.get("id"), project_id)
+async def get_remaining_tasks(db: db_dependency, user: user_dependency, project_id: int,
+                              task_filter: TaskFilter = TaskFilter.all):
+    return await get_tasks_service(db, user.get("id"), project_id, task_filter)
+

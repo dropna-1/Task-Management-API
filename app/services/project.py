@@ -16,7 +16,6 @@ async def add_project_service(req: AddProjectRequest, db: AsyncSession, user_id:
     return project
 
 
-
 async def add_member_service(member_id: int, project_id: int, db: AsyncSession, user_id: int):
     stmt = select(Project).options(selectinload(Project.members)).where(Project.id == project_id)
     result = await db.execute(stmt)
@@ -38,7 +37,6 @@ async def add_member_service(member_id: int, project_id: int, db: AsyncSession, 
     return project
 
 
-
 async def change_project_name_service(project_id: int, project_name: str,
                                       db: AsyncSession, user_id: int):
     project = await db.get(Project, project_id)
@@ -48,7 +46,6 @@ async def change_project_name_service(project_id: int, project_name: str,
         raise ForbiddenError()
     project.name = project_name
     await db.commit()
-
 
 
 async def delete_member_service(user_id: int, member_id: int, project_id: int, db: AsyncSession):
@@ -69,7 +66,6 @@ async def delete_member_service(user_id: int, member_id: int, project_id: int, d
 
     project.members.remove(user)
     await db.commit()
-
 
 
 async def change_owner_service(db: AsyncSession, user_id: int, new_owner_id: int, project_id: int):
