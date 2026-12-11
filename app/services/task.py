@@ -5,21 +5,26 @@ from app.database.models import Task, User
 from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
+
 async def add_task_service(title: str, project_id: int, user_id: int, db: AsyncSession):
     stmt = select(Project).options(selectinload(Project.project_tasks)).where(Project.id == project_id)
     result = await db.execute(stmt)
     project = result.scalar_one_or_none()
+
     if project is None:
         raise ProjectNotFoundError()
     if project.owner_id != user_id:
         raise ForbiddenError()
+
     task = Task(title=title, project_id=project_id)
     if task in project.project_tasks:
         raise TaskAlreadyExistError()
+
     task.project = project
     db.add(task)
     await db.commit()
     return task
+
 
 
 async def complete_task_service(task_id: int, user_id: int, db: AsyncSession):
@@ -29,6 +34,8 @@ async def complete_task_service(task_id: int, user_id: int, db: AsyncSession):
     if task.doer_id != user_id:
         raise ForbiddenError()
     await db.delete(task)
+    await db.commit()
+
 
 
 async def delete_task_service(task_id: int, user_id: int, db: AsyncSession):
@@ -40,19 +47,23 @@ async def delete_task_service(task_id: int, user_id: int, db: AsyncSession):
     if task.project.owner_id != user_id:
         raise ForbiddenError()
     await db.delete(task)
+    await db.commit()
+
 
 
 async def get_tasks_service(db: AsyncSession, user_id: int, project_id: int):
-    user = db.get(User, user_id)
+    user = await db.get(User, user_id)
     if user is None:
         raise UserNotFoundError()
+
     stmt = (select(Project).options(selectinload(Project.members))
             .options(selectinload(Project.project_tasks))
             .where(Project.id == project_id))
     result = await db.execute(stmt)
     project = result.scalar_one_or_none()
+
     if project is None:
         raise ProjectNotFoundError()
-    if user not in project.members:
+    if user_id != project.owner_id and user not in project.members:
         raise ForbiddenError()
     return project.project_tasks

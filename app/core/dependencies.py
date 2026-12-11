@@ -23,7 +23,7 @@ async def get_current_access(token: Annotated[str, Depends(oauth2_schema)]):
 user_dependency = Annotated[dict, Depends(get_current_access)]
 db_dependency = Annotated[AsyncSession, Depends(get_db)]
 
-async def get_admin(user: user_dependency) -> int:
+async def get_admin(user: user_dependency):
     if user.get("role") != "admin":
         raise HTTPException(status_code=403)
     return user.get("id")
@@ -31,7 +31,7 @@ async def get_admin(user: user_dependency) -> int:
 admin_dependency = Annotated[int, Depends(get_admin)]
 
 async def get_main_admin(admin: admin_dependency, db: db_dependency) -> int:
-    userdb = await db.get(User, admin)
+    userdb = await db.get(User, int(admin))
     if (userdb.username != setting.ADMIN_USERNAME or
             not password_hash.verify(setting.ADMIN_PASSWORD, userdb.hashed_password)):
         raise HTTPException(status_code=403)

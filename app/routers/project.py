@@ -5,7 +5,6 @@ from typing import Annotated
 
 router = APIRouter(prefix="/project", tags=["Project"])
 
-
 @router.post("/add-project", status_code=status.HTTP_201_CREATED)
 async def add_project(req: AddProjectRequest, user: user_dependency, db: db_dependency):
     return await add_project_service(req, db, user.get("id"))
@@ -30,8 +29,7 @@ async def delete_member(member_id: int, project_id: int,
     return await delete_member_service(user.get("id"), member_id, project_id, db)
 
 
-@router.patch("/change",
-              status_code=status.HTTP_200_OK)
+@router.patch("/change", status_code=status.HTTP_200_OK)
 async def change_owner(user: user_dependency, db: db_dependency,
                        project_id: int, user_id: int):
     return await change_owner_service(db, user.get("id"), user_id, project_id)

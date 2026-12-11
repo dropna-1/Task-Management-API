@@ -1,7 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import *
 from app.database.models import User, Project
-from sqlalchemy.orm import selectinload
 from sqlalchemy import select
 
 async def get_all_users_service(db: AsyncSession):

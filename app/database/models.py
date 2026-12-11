@@ -42,6 +42,7 @@ class Task(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey("projects.id"), nullable=False)
     title: Mapped[str] = mapped_column(nullable=True)
+    completed: Mapped[bool] = mapped_column(default=False)
     project: Mapped["Project"] = relationship(back_populates="project_tasks")
     doer_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
     doer: Mapped["User | None"] = relationship(back_populates="user_tasks")

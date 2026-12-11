@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from app.core.dependencies import *
 from app.services.admin import *
 
-router = APIRouter(prefix="/ad", tags=["Admin"])
+router = APIRouter(prefix="/admin", tags=["Admin"])
 
 @router.get("/all/users", status_code=status.HTTP_200_OK)
 async def get_all_users(admin: admin_dependency, db: db_dependency):
@@ -22,4 +22,4 @@ async def demote(admin: main_admin_dependency, db: db_dependency, user_id: int):
 
 @router.delete("/delete", status_code=status.HTTP_204_NO_CONTENT)
 async def delete_user(admin: main_admin_dependency, db: db_dependency, user_id: int):
-    pass
+    return await delete_user_service(db, user_id)

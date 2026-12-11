@@ -1,7 +1,6 @@
 from typing import Annotated
 from fastapi import APIRouter, HTTPException, status, Path
 from app.core.dependencies import user_dependency, db_dependency
-from app.schemas import ChangePasswordRequest
 from app.services.user import *
 
 router = APIRouter(tags=["User"])
@@ -22,7 +21,8 @@ async def get_my_projects(user: user_dependency, db: db_dependency):
 @router.patch("/task/{task_id}/accept", status_code=status.HTTP_200_OK)
 async def accept_task(task_id: Annotated[int, Path(gt=0)],
                       user: user_dependency, db: db_dependency):
-    return accept_task_service(task_id, user.get("id"), db)
+    return await accept_task_service(task_id, user.get("id"), db)
+
 
 @router.patch("/task/{task_id}/reject", status_code=status.HTTP_204_NO_CONTENT)
 async def reject_task(task_id: Annotated[int, Path(gt=0)],
