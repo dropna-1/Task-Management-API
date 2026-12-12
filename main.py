@@ -88,11 +88,15 @@ async def same_owner(request: Request, exc: SameOwnerError):
 async def not_project_member(request: Request, exc: NotProjectMemberError):
     return JSONResponse(status_code=404, content={"detail": "user is not in the project"})
 
-@app.exception_handler(CannotDeleteUserError)
-async def cannot_delete_user(request: Request, exc: CannotDeleteUserError):
+@app.exception_handler(UserOwnsProjectError)
+async def cannot_delete_user(request: Request, exc: UserOwnsProjectError):
     return JSONResponse(status_code=403, content={"detail": "user has project or projects"})
 
 @app.exception_handler(TaskCompletedError)
 async def task_completed(request: Request, exc: TaskCompletedError):
     return JSONResponse(status_code=403,
                         content={"detail": "The task has already been completed"})
+
+@app.exception_handler(MemberHasTaskError)
+async def user_has_task(request: Request, exc: MemberHasTaskError):
+    return JSONResponse(status_code=403, content={"detail", "member has task or tasks"})

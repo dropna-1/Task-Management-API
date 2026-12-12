@@ -3,6 +3,7 @@ from app.core.exceptions import *
 from app.database.models import User, Project
 from sqlalchemy import select
 
+
 async def get_all_users_service(db: AsyncSession, skip: int, limit: int):
     result = await db.execute(select(User).offset(skip).limit(limit))
     users = result.scalars().all()
@@ -42,9 +43,8 @@ async def delete_user_service(db: AsyncSession, user_id: int):
     if user is None:
         raise UserNotFoundError()
     stmt = select(Project).where(Project.owner_id == user_id)
-    result = await db.execute(stmt)
-    project = result.scalars().all()
-    if project:
-        raise CannotDeleteUserError()
+    result = await db.scalars(stmt)
+    if result.first() is not None:
+        raise UserOwnsProjectError()
     await db.delete(user)
     await db.commit()

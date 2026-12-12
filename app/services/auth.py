@@ -19,13 +19,12 @@ async def authenticate_user(name: str, password: str, db: AsyncSession):
     return user
 
 
-def create_access_token(user_id: int, user_role: str, time: timedelta):
+def create_access_token(user_id: int, time: timedelta):
     payload = {
         "sub": str(user_id),
-        "role": user_role,
         "exp": datetime.now(timezone.utc) + time
     }
-    return jwt.encode(payload, setting.SECRET_KEY, "HS256")
+    return jwt.encode(payload, setting.SECRET_KEY, algorithms=["HS256"])
 
 
 async def signup_service(user: UserRequest, db: AsyncSession):

@@ -8,6 +8,7 @@ from datetime import timedelta
 from sqlalchemy.exc import IntegrityError
 from typing import Annotated
 
+
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
 
@@ -17,7 +18,7 @@ async def login(db: Annotated[AsyncSession, Depends(get_db)],
     user = await authenticate_user(form.username, form.password, db)
     if user is None:
         raise HTTPException(status_code=404, detail="user not found")
-    token = create_access_token(user.id, user.role, timedelta(minutes=15))
+    token = create_access_token(user.id, timedelta(minutes=15))
     return {"access_token": token, "token_type": "bearer"}
 
 

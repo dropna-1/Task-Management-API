@@ -68,11 +68,11 @@ async def get_tasks_service(db: AsyncSession, user_id: int,
 
     stmt = select(Task).where(Task.project_id == project_id)
     if task_filter == TaskFilter.remain:
-        stmt = stmt.where(Task.completed == False)
+        stmt = stmt.where(Task.completed.is_(False))
     elif task_filter == TaskFilter.complete:
-        stmt = stmt.where(Task.completed == True)
+        stmt = stmt.where(Task.completed.is_(True))
     elif task_filter == TaskFilter.free:
-        stmt = stmt.where(Task.doer_id == None)
+        stmt = stmt.where(Task.doer_id.is_(None))
 
     result = await db.scalars(stmt)
     return result.all()

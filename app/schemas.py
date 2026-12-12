@@ -8,9 +8,15 @@ class LoginResponse(BaseModel):
     token_type: str
 
 
+class UserResponse(BaseModel):
+    id: int
+    username: str
+    role: str
+
+
 class UserRequest(BaseModel):
-    username: Annotated[str, Field(min_length=4, max_length=20, default="Amir")]
-    password: Annotated[str, Field(min_length=8, max_length=40, default="12345678")]
+    username: Annotated[str, Field(min_length=4, max_length=20)]
+    password: Annotated[str, Field(min_length=8, max_length=40)]
 
 
 class ChangePasswordRequest(BaseModel):
@@ -19,7 +25,7 @@ class ChangePasswordRequest(BaseModel):
 
 
 class AddProjectRequest(BaseModel):
-    name: Annotated[str, Field(min_length=4, max_length=60, default="project")]
+    name: Annotated[str, Field(min_length=4, max_length=60)]
 
 
 class AddTaskRequest(BaseModel):
@@ -31,4 +37,10 @@ class TaskFilter(str, Enum):
     complete = "complete"
     remain = "remain"
     free = "free"
+    all = "all"
+
+
+class ProjectFilter(str, Enum):
+    MemberProject = "MemberProject"
+    OwnerProject = "OwnerProject"
     all = "all"

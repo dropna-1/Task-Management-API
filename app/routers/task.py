@@ -10,7 +10,7 @@ async def add_task(task: AddTaskRequest, user: user_dependency, db: db_dependenc
     return await add_task_service(task.title, task.project_id, user.get("id"), db)
 
 
-@router.delete("/complete/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.patch("/complete/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
 async def complete_task(task_id: int, user: user_dependency, db: db_dependency):
     return await complete_task_service(task_id, user.get("id"), db)
 
@@ -21,7 +21,6 @@ async def delete_task(task_id: int, user: user_dependency, db: db_dependency):
 
 
 @router.get("/{project_id}/tasks", status_code=status.HTTP_200_OK)
-async def get_remaining_tasks(db: db_dependency, user: user_dependency, project_id: int,
+async def get_tasks(db: db_dependency, user: user_dependency, project_id: int,
                               task_filter: TaskFilter = TaskFilter.all):
     return await get_tasks_service(db, user.get("id"), project_id, task_filter)
-

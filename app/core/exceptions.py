@@ -40,5 +40,8 @@ class TaskCompletedError(Exception):
 class NotProjectMemberError(Exception):
     pass
 
-class CannotDeleteUserError(Exception):
+class UserOwnsProjectError(Exception):
+    pass
+
+class MemberHasTaskError(Exception):
     pass
