@@ -48,3 +48,11 @@ async def delete_user_service(db: AsyncSession, user_id: int):
         raise UserOwnsProjectError()
     await db.delete(user)
     await db.commit()
+
+
+async def delete_project_service(db: AsyncSession, project_id: int):
+    project = await db.get(Project, project_id)
+    if project is None:
+        raise ProjectNotFoundError()
+    await db.delete(project)
+    await db.commit()

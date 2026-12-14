@@ -34,7 +34,6 @@ async def add_member_service(member_id: int, project_id: int, db: AsyncSession, 
 
     project.members.append(member)
     await db.commit()
-    return project
 
 
 async def change_project_name_service(project_id: int, project_name: str,
@@ -49,7 +48,9 @@ async def change_project_name_service(project_id: int, project_name: str,
 
 
 async def delete_member_service(user_id: int, member_id: int, project_id: int, db: AsyncSession):
-    stmt = select(Project).options(selectinload(Project.members)).where(Project.id == project_id)
+    stmt = select(Project).options(
+        selectinload(Project.members), selectinload(Project.project_tasks)
+        ).where(Project.id == project_id)
     result = await db.execute(stmt)
     project = result.scalar_one_or_none()
 
@@ -57,6 +58,8 @@ async def delete_member_service(user_id: int, member_id: int, project_id: int, d
         raise ProjectNotFoundError()
     if project.owner_id != user_id:
         raise ForbiddenError()
+    if member_id in [task.doer_id for task in project.project_tasks]:
+        raise MemberHasTaskError()
 
     user = await db.get(User, member_id)
     if user is None:
@@ -94,3 +97,13 @@ async def change_owner_service(db: AsyncSession, user_id: int, new_owner_id: int
     await db.commit()
     await db.refresh(project)
     return project
+
+
+async def delete_project_service(db: AsyncSession, user_id: int, project_id: int):
+    project = await db.get(Project, project_id)
+    if project is None:
+        raise ProjectNotFoundError()
+    if project.owner_id != user_id:
+        raise ForbiddenError()
+    await db.delete(project)
+    await db.commit()

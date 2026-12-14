@@ -41,6 +41,6 @@ class TaskFilter(str, Enum):
 
 
 class ProjectFilter(str, Enum):
-    MemberProject = "MemberProject"
-    OwnerProject = "OwnerProject"
+    MemberProject = "member"
+    OwnerProject = "owner"
     all = "all"

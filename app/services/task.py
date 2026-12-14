@@ -2,7 +2,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database.models import Project
 from app.core.exceptions import *
 from app.database.models import Task, User
-from sqlalchemy import select
+from sqlalchemy import select, and_
 from sqlalchemy.orm import selectinload
 from app.schemas import TaskFilter
 
@@ -17,9 +17,12 @@ async def add_task_service(title: str, project_id: int, user_id: int, db: AsyncS
     if project.owner_id != user_id:
         raise ForbiddenError()
 
+    stmt = select(Task).where(and_(Task.project_id == project_id, Task.title == title))
+    result = await db.execute(stmt)
+    if result.scalar_one_or_none() is not None:
+        raise TaskAlreadySelectedError()
+
     task = Task(title=title, project_id=project_id)
-    if task in project.project_tasks:
-        raise TaskAlreadyExistError()
 
     task.project = project
     db.add(task)

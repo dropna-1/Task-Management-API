@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, status, HTTPException
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.dependencies import get_db
 from app.services.auth import authenticate_user, create_access_token, signup_service
-from app.schemas import LoginResponse, UserRequest
+from app.schemas import LoginResponse, UserRequest, UserResponse
 from datetime import timedelta
 from sqlalchemy.exc import IntegrityError
 from typing import Annotated
@@ -22,7 +22,8 @@ async def login(db: Annotated[AsyncSession, Depends(get_db)],
     return {"access_token": token, "token_type": "bearer"}
 
 
-@router.post("/signup", status_code=status.HTTP_201_CREATED)
+@router.post("/signup", status_code=status.HTTP_201_CREATED,
+             response_model=UserResponse)
 async def signup(user: UserRequest, db: Annotated[AsyncSession, Depends(get_db)]):
     try:
         new_user = await signup_service(user, db)

@@ -11,12 +11,15 @@ from app.routers.admin import router as admin_router
 from app.routers.task import router as task_router
 from contextlib import asynccontextmanager
 from app.core.exceptions import *
-from sqlalchemy import select
+from sqlalchemy import select, and_
+
 
 @asynccontextmanager
 async def lifespan(api: FastAPI):
     async with AsyncSessionLocal() as db:
-        stmt = select(User).where(User.role == "admin")
+        stmt = select(User).where(
+            and_(User.username == setting.ADMIN_USERNAME,
+                 User.role == "admin"))
         result = await db.execute(stmt)
         admin = result.scalar_one_or_none()
         if admin is None:
@@ -99,4 +102,4 @@ async def task_completed(request: Request, exc: TaskCompletedError):
 
 @app.exception_handler(MemberHasTaskError)
 async def user_has_task(request: Request, exc: MemberHasTaskError):
-    return JSONResponse(status_code=403, content={"detail", "member has task or tasks"})
+    return JSONResponse(status_code=403, content={"detail": "member has task or tasks"})

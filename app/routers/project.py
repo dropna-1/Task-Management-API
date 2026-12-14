@@ -33,3 +33,8 @@ async def delete_member(member_id: int, project_id: int,
 async def change_owner(user: user_dependency, db: db_dependency,
                        project_id: int, user_id: int):
     return await change_owner_service(db, user.get("id"), user_id, project_id)
+
+
+@router.delete("/delete/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_project(user: user_dependency, db: db_dependency, project_id: int):
+    return await delete_project_service(db, user.get("id"), project_id)
