@@ -17,9 +17,7 @@ from sqlalchemy import select, and_
 @asynccontextmanager
 async def lifespan(api: FastAPI):
     async with AsyncSessionLocal() as db:
-        stmt = select(User).where(
-            and_(User.username == setting.ADMIN_USERNAME,
-                 User.role == "admin"))
+        stmt = select(User).where(User.username == setting.ADMIN_USERNAME)
         result = await db.execute(stmt)
         admin = result.scalar_one_or_none()
         if admin is None:
@@ -69,7 +67,7 @@ async def task_already_exist(request: Request, exc: TaskAlreadyExistError):
 @app.exception_handler(TaskAlreadySelectedError)
 async def task_already_selected(request: Request, exc: TaskAlreadySelectedError):
     return JSONResponse(status_code=409,
-                        content={"detail": "task already selected by someone else"})
+                        content={"detail": "task is already assigned"})
 
 @app.exception_handler(TaskNotFoundError)
 async def task_not_found(request: Request, exc: TaskNotFoundError):

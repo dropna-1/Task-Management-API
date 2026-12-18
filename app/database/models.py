@@ -35,7 +35,8 @@ class Project(Base):
     )
     name: Mapped[str] = mapped_column(String, nullable=False)
     owner: Mapped["User"] = relationship(back_populates="owner_projects")
-    project_tasks: Mapped[list["Task"]] = relationship(back_populates="project")
+    project_tasks: Mapped[list["Task"]] = relationship(
+        back_populates="project", cascade="all, delete", passive_deletes=True)
     members: Mapped[list["User"]] = relationship(secondary=project_members,
                                                  back_populates="member_projects")
 

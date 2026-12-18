@@ -30,10 +30,6 @@ def create_access_token(user_id: int, time: timedelta):
 async def signup_service(user: UserRequest, db: AsyncSession):
     db_user = User(username = user.username,
                    hashed_password = password_hash.hash(user.password))
-    try:
-        db.add(db_user)
-        await db.commit()
-    except Exception:
-        await db.rollback()
-        raise
+    db.add(db_user)
+    await db.commit()
     return db_user

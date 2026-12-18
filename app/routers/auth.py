@@ -17,7 +17,7 @@ async def login(db: Annotated[AsyncSession, Depends(get_db)],
                 form: Annotated[OAuth2PasswordRequestForm, Depends()]):
     user = await authenticate_user(form.username, form.password, db)
     if user is None:
-        raise HTTPException(status_code=404, detail="user not found")
+        raise HTTPException(status_code=401, detail="incorrect password or username")
     token = create_access_token(user.id, timedelta(minutes=15))
     return {"access_token": token, "token_type": "bearer"}
 

@@ -10,7 +10,11 @@ import jwt
 
 async def get_db():
     async with AsyncSessionLocal() as session:
-        yield session
+        try:
+            yield session
+        except Exception:
+            await session.rollback()
+            raise
 
 
 async def get_current_access(token: Annotated[str, Depends(oauth2_schema)],

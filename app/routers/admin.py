@@ -1,18 +1,19 @@
 from fastapi import APIRouter, Query
 from app.core.dependencies import *
-from app.schemas import UserResponse
+from app.schemas import UserResponse, ProjectResponse
 from app.services.admin import *
 
 router = APIRouter(prefix="/admin", tags=["Admin"])
 
 @router.get("/all/users", status_code=status.HTTP_200_OK,
-            response_model=list(UserResponse))
+            response_model=list[UserResponse])
 async def get_all_users(admin: admin_dependency, db: db_dependency,
                         skip: int = Query(default=0, ge=0),
                         limit: int = Query(default=20, gt=0, le=100)):
     return await get_all_users_service(db, skip, limit)
 
-@router.get("/all/projects", status_code=status.HTTP_200_OK)
+@router.get("/all/projects", status_code=status.HTTP_200_OK,
+            response_model=list[ProjectResponse])
 async def get_all_projects(admin: admin_dependency, db: db_dependency,
                         skip: int = Query(default=0, ge=0),
                         limit: int = Query(default=20, gt=0, le=100)):

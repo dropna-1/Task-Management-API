@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 from typing import Annotated
 from enum import Enum
 
@@ -12,6 +12,22 @@ class UserResponse(BaseModel):
     id: int
     username: str
     role: str
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ProjectResponse(BaseModel):
+    id: int
+    name: str
+    owner_id: int
+    model_config = ConfigDict(from_attributes=True)
+
+
+class TaskResponse(BaseModel):
+    id: int
+    title: str
+    project_id: int
+    doer_id: int | None
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserRequest(BaseModel):

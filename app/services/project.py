@@ -23,7 +23,7 @@ async def add_member_service(member_id: int, project_id: int, db: AsyncSession, 
 
     if project is None:
         raise ProjectNotFoundError()
-    if project.owner_id != user_id:
+    if project.owner_id != user_id or user_id == member_id:
         raise ForbiddenError()
 
     member = await db.get(User, member_id)
@@ -56,9 +56,9 @@ async def delete_member_service(user_id: int, member_id: int, project_id: int, d
 
     if project is None:
         raise ProjectNotFoundError()
-    if project.owner_id != user_id:
+    if project.owner_id != user_id or user_id == member_id:
         raise ForbiddenError()
-    if member_id in [task.doer_id for task in project.project_tasks]:
+    if member_id in [task.doer_id for task in project.project_tasks if not task.completed]:
         raise MemberHasTaskError()
 
     user = await db.get(User, member_id)
