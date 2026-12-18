@@ -3,8 +3,8 @@ from app.database.models import User, Project, Task, project_members
 from app.schemas import ChangePasswordRequest
 from app.core.security import password_hash
 from app.core.exceptions import *
-from sqlalchemy.orm import joinedload, selectinload
-from sqlalchemy import select, exists
+from sqlalchemy.orm import selectinload
+from sqlalchemy import select, exists, update
 from app.schemas import ProjectFilter
 
 
@@ -36,26 +36,36 @@ async def get_my_project_service(user_id: int, db: AsyncSession, project_filter:
 
 
 async def accept_task_service(task_id: int, user_id: int, db: AsyncSession):
-    stmt = select(Task).options(joinedload(Task.project)).where(Task.id == task_id)
+    stmt = select(Task).options(selectinload(Task.project)).where(Task.id == task_id)
     result = await db.execute(stmt)
     task = result.scalar_one_or_none()
-
     if task is None:
         raise TaskNotFoundError()
-    if task.completed:
-        raise TaskCompletedError()
-    if task.doer_id is not None:
-        raise TaskAlreadySelectedError()
 
     stmt = select(exists().where(project_members.c.project_id == task.project_id,
-                                 project_members.c.user_id == user_id))
+            project_members.c.user_id == user_id))
     is_member = await db.scalar(stmt)
     if task.project.owner_id != user_id and not is_member:
         raise ForbiddenError()
 
-    user = await db.get(User, user_id)
-    task.doer = user
+    stmt = update(Task).where(Task.id == task_id, Task.doer_id.is_(None),
+            Task.completed.is_(False)).values(doer_id=user_id).returning(Task.id)
+    result = await db.execute(stmt)
+    updated_task_id = result.scalar_one_or_none()
+
+    if updated_task_id is None:
+        stmt = select(Task.completed, Task.doer_id).where(Task.id == task_id)
+        result = await db.execute(stmt)
+        current_task = result.one_or_none()
+
+        if current_task is None:
+            raise TaskNotFoundError()
+        if current_task.completed:
+            raise TaskCompletedError()
+        raise TaskAlreadySelectedError()
+
     await db.commit()
+    await db.refresh(task)
     return task
 
 
