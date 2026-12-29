@@ -94,7 +94,7 @@ async def leave_service(project_id: int, user_id: int, db: AsyncSession):
         raise ProjectNotFoundError()
     if user_id == project.owner_id:
         raise ForbiddenError()
-    if user_id in [task.doer_id for task in project.project_tasks if not task.compeleted]:
+    if user_id in [task.doer_id for task in project.project_tasks if not task.completed]:
         raise MemberHasTaskError()
     user = await db.get(User, user_id)
     if user not in project.members:

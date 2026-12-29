@@ -23,8 +23,6 @@ async def add_task_service(title: str, project_id: int, user_id: int, db: AsyncS
         raise TaskAlreadyExistError()
 
     task = Task(title=title, project_id=project_id)
-
-    task.project = project
     db.add(task)
     await db.commit()
     return task

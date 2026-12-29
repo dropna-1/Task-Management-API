@@ -24,7 +24,7 @@ def create_access_token(user_id: int, time: timedelta):
         "sub": str(user_id),
         "exp": datetime.now(timezone.utc) + time
     }
-    return jwt.encode(payload, setting.SECRET_KEY, algorithms=["HS256"])
+    return jwt.encode(payload, setting.SECRET_KEY, algorithm="HS256")
 
 
 async def signup_service(user: UserRequest, db: AsyncSession):
